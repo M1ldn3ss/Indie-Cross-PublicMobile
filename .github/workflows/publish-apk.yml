@@ -1,0 +1,47 @@
+name: Publish APK release
+
+# Puts an already-built APK (from a "Build Android APK" run) on this repo's Releases page
+# as the "Experimental" release, without building again.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Run ID of the "Build Android APK" run to publish'
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Get the APK from that build
+        uses: actions/download-artifact@v4
+        with:
+          name: IndieCross-Android
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: apk
+
+      - name: Name it
+        run: |
+          f=$(find apk -name '*.apk' | head -1)
+          test -n "$f"
+          mv "$f" IndieCross-experimental.apk
+          ls -la IndieCross-experimental.apk
+
+      - name: Publish the experimental release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-experimental
+          target_commitish: master
+          name: Indie Cross for Android (EXPERIMENTAL)
+          prerelease: true
+          make_latest: false
+          body: |
+            Experimental Android build: it may crash or have bugs.
+            Download IndieCross-experimental.apk below and install it (64-bit and 32-bit ARM phones). Uninstall the old version first.
+            Found a problem? https://erthacoolyetlol72.github.io/FNF-Ports/report.html
+          files: IndieCross-experimental.apk
