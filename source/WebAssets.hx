@@ -105,6 +105,100 @@ class WebAssets
 		#end
 	}
 
+	static var filesDone:Array<String> = [];
+	static var filesWaiting:Map<String, Array<Void->Void>> = new Map();
+
+	public static function filesReady(name:String):Bool
+	{
+		#if html5
+		return filesDone.indexOf(name) != -1;
+		#else
+		return true;
+		#end
+	}
+
+	/**
+	 * Downloads a library's pictures and text files (charts, sprite sheet XML), but not its sounds,
+	 * so they can be used straight away (for example the secret songs' art in hiddenContent).
+	 */
+	public static function preloadFiles(name:String, done:Void->Void):Void
+	{
+		#if html5
+		if (filesReady(name))
+		{
+			done();
+			return;
+		}
+		if (filesWaiting.exists(name))
+		{
+			filesWaiting.get(name).push(done);
+			return;
+		}
+		filesWaiting.set(name, [done]);
+
+		library(name, function()
+		{
+			var lib = lime.utils.Assets.getLibrary(name);
+			var left = 0;
+			function finished()
+			{
+				filesDone.push(name);
+				var calls = filesWaiting.get(name);
+				filesWaiting.remove(name);
+				trace('WEB ' + name + ' pictures and text ready');
+				if (calls != null)
+					for (call in calls)
+						call();
+			}
+			if (lib == null)
+			{
+				finished();
+				return;
+			}
+			var images = lib.list(lime.utils.AssetType.IMAGE);
+			var texts = lib.list(lime.utils.AssetType.TEXT);
+			left = images.length + texts.length;
+			if (left == 0)
+			{
+				finished();
+				return;
+			}
+			function one()
+			{
+				left--;
+				if (left == 0)
+					finished();
+			}
+			for (id in images)
+			{
+				lib.loadImage(id).onComplete(function(img)
+				{
+					@:privateAccess lib.cachedImages.set(id, img);
+					one();
+				}).onError(function(e)
+				{
+					trace('WEB could not download ' + id + ': ' + e);
+					one();
+				});
+			}
+			for (id in texts)
+			{
+				lib.loadText(id).onComplete(function(txt)
+				{
+					@:privateAccess lib.cachedText.set(id, txt);
+					one();
+				}).onError(function(e)
+				{
+					trace('WEB could not download ' + id + ': ' + e);
+					one();
+				});
+			}
+		});
+		#else
+		done();
+		#end
+	}
+
 	/** "songs:assets/songs/x/Inst.mp3" -> "songs" (null for the default library). */
 	public static function libraryOf(path:String):String
 	{
