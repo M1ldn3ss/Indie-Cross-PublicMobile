@@ -146,6 +146,7 @@ class Main extends Sprite
 
 		#if mobile
 		android.TouchKeys.init();
+		android.TouchKeyboard.init(); // swipe in from the right edge for a keyboard
 		#end
 
 		AdminUnlock.init(); // listens for the admin code on the keyboard
