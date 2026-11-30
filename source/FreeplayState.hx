@@ -668,7 +668,6 @@ class FreeplayState extends MusicBeatState
 	}
 
 	function codeAccepted(code:String) {
-<<<<<<< HEAD
 		#if html5
 		// web: wait for the secret songs' pictures if they are still downloading (showing them early crashed)
 		if (!WebAssets.filesReady('hiddenContent'))
@@ -682,10 +681,7 @@ class FreeplayState extends MusicBeatState
 			return;
 		}
 		#end
-		if (code == '999414666') if (!FlxG.save.data.givenCode || !MainMenuState.debugTools) return;
-=======
 		// (the original also required debug tools here, so the code never worked for players)
->>>>>>> master
 		achievementCheck(code);
 
 		var suffix:String = '';

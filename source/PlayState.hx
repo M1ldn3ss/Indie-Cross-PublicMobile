@@ -8005,17 +8005,13 @@ class PlayState extends MusicBeatState
 				{
 					if (SONG.song.toLowerCase().contains('gose'))
 					{
-<<<<<<< HEAD
-						openfl.system.System.exit(0);
-=======
 						#if (mobile || html5)
 						// the PC version quits the game here (a joke); phones / browsers can't close it,
 						// so play the gose cutscene and go back to Freeplay instead of getting stuck
 						playGoseEnding();
 						#else
-						Sys.exit(0);
+						openfl.system.System.exit(0);
 						#end
->>>>>>> master
 					}
 					else
 					{
