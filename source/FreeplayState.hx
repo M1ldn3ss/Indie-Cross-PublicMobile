@@ -223,6 +223,10 @@ class FreeplayState extends MusicBeatState
 		if (songs.length == 0)
 		{
 			leaving = true;
+			// tell the player why they were sent back
+			FreeplaySelect.lockedNote = freeplayType == 2 ? 'BEAT THE WEEKS ON HARD
+TO UNLOCK THESE SONGS' : 'BEAT THE WEEKS
+TO UNLOCK THESE SONGS';
 			FlxG.switchState(new FreeplaySelect());
 			return;
 		}
