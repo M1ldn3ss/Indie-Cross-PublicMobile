@@ -29,6 +29,9 @@ import Discord.DiscordClient;
  */
 class FreeplaySelect extends MusicBeatState
 {
+	/** set by Freeplay when a category is still locked: shown once on this screen */
+	public static var lockedNote:String = null;
+
 	static final freeplayStrings:Array<String> = ["story", "bonus", "nightmare"];
 	
 	static var curSelected:Int = 0;
@@ -44,6 +47,12 @@ class FreeplaySelect extends MusicBeatState
 	override public function create()
 	{
 		super.create();
+
+		if (lockedNote != null)
+		{
+			AdminUnlock.flashMessage(lockedNote);
+			lockedNote = null;
+		}
 
 		#if (mobile || html5)
 		addVirtualPad(LEFT_RIGHT, A_B);
