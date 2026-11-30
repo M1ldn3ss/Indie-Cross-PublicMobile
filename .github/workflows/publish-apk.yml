@@ -43,5 +43,5 @@ jobs:
           body: |
             Experimental Android build: it may crash or have bugs.
             Download IndieCross-experimental.apk below and install it (64-bit and 32-bit ARM phones). Uninstall the old version first.
-            Found a problem? https://erthacoolyetlol72.github.io/FNF-Ports/report.html
+            Found a problem? https://m1ldn3ss.github.io/FNF-Ports/report.html
           files: IndieCross-experimental.apk
