@@ -127,7 +127,8 @@ class FreeplayState extends MusicBeatState
 		if (FlxG.sound.music != null)
 			FlxG.sound.music.stop();
 
-		if (FlxG.save.data.givenCode || MainMenuState.debugTools) secretCodes.insert(2, 'saness');
+		// typing Papyrus' code 999414666 opens Saness (the original listened for the word "saness" instead)
+		secretCodes.insert(2, '999414666');
 
 		switch (freeplayType)
 		{
@@ -656,7 +657,7 @@ class FreeplayState extends MusicBeatState
 	}
 
 	function codeAccepted(code:String) {
-		if (code == '999414666') if (!FlxG.save.data.givenCode || !MainMenuState.debugTools) return;
+		// (the original also required debug tools here, so the code never worked for players)
 		achievementCheck(code);
 
 		var suffix:String = '';
