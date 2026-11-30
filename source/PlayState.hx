@@ -8005,7 +8005,17 @@ class PlayState extends MusicBeatState
 				{
 					if (SONG.song.toLowerCase().contains('gose'))
 					{
+<<<<<<< HEAD
 						openfl.system.System.exit(0);
+=======
+						#if (mobile || html5)
+						// the PC version quits the game here (a joke); phones / browsers can't close it,
+						// so play the gose cutscene and go back to Freeplay instead of getting stuck
+						playGoseEnding();
+						#else
+						Sys.exit(0);
+						#end
+>>>>>>> master
 					}
 					else
 					{
@@ -8016,6 +8026,24 @@ class PlayState extends MusicBeatState
 			}
 		}
 	}
+
+	#if (mobile || html5)
+	/** End of Gose on phones / browsers: the honk cutscene, then back to Freeplay. */
+	function playGoseEnding():Void
+	{
+		var vidSpr = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.WHITE);
+		vidSpr.scrollFactor.set();
+		vidSpr.cameras = [camOVERLAY];
+		add(vidSpr);
+		var video:VideoHandler = new VideoHandler();
+		video.finishCallback = function()
+		{
+			OptionsMenu.returnedfromOptions = false;
+			Main.switchState(new FreeplayState());
+		};
+		video.playMP4(Paths.video('gose'), false, vidSpr, false, true, false);
+	}
+	#end
 
 	var hits:Array<Float> = [];
 	var offsetTest:Float = 0;

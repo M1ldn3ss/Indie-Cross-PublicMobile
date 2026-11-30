@@ -173,7 +173,13 @@ class GameOverSubstate extends MusicBeatSubstate
 				video.allowSkip = false;
 				video.finishCallback = function()
 				{
+					#if (mobile || html5)
+					// the PC version crashes here on purpose (a joke); on phones / browsers that leaves
+					// a frozen screen, so go back to Freeplay instead
+					Main.switchState(new FreeplayState());
+					#else
 					throw new ValueException('Honk');
+					#end
 				};
 				video.playMP4(Paths.video('gose'), false, vidSpr, false, true, false);
 		}
