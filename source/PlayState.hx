@@ -12431,6 +12431,52 @@ class PlayState extends MusicBeatState
 		cannotDie = on;
 	}
 
+	/** Song length in ms (for the admin panel's time display). */
+	public function adminSongLength():Float
+	{
+		return FlxG.sound.music != null && FlxG.sound.music.length > 0 ? FlxG.sound.music.length : songLength;
+	}
+
+	/**
+	 * Admin panel: jump to a time in the song (ms). Notes before that spot are removed
+	 * (going back does not bring them back). Used while the admin panel has the song paused.
+	 */
+	public function adminSeek(time:Float):Void
+	{
+		if (FlxG.sound.music == null || !songStarted)
+			return;
+		var len = adminSongLength();
+		if (time > len - 1500)
+			time = len - 1500;
+		if (time < 0)
+			time = 0;
+
+		FlxG.sound.music.pause();
+		if (vocals != null)
+			vocals.pause();
+		Conductor.songPosition = time;
+		FlxG.sound.music.time = time;
+		if (vocals != null)
+			vocals.time = time;
+
+		var gone:Array<Note> = [];
+		notes.forEachAlive(function(daNote:Note)
+		{
+			if (daNote.strumTime < time + 300)
+				gone.push(daNote);
+		});
+		for (daNote in gone)
+		{
+			daNote.active = false;
+			daNote.visible = false;
+			daNote.kill();
+			notes.remove(daNote, true);
+			daNote.destroy();
+		}
+		while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime < time + 300)
+			unspawnNotes.shift().destroy();
+	}
+
 	function openAdminPanel()
 	{
 		persistentUpdate = false;
