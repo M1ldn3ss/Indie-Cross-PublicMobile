@@ -95,7 +95,7 @@ class LoadingState extends MusicBeatState
 		var song = PlayState.SONG.song;
 		var hidden = Main.hiddenSongs.contains(song.toLowerCase());
 		var lib = hidden ? "hiddenContent" : "songs";
-		WebAssets.library(lib, function()
+		(hidden ? WebAssets.preloadFiles.bind(lib) : WebAssets.library.bind(lib))(function()
 		{
 			var paths = hidden ? [Paths.instHidden(song), Paths.voicesHidden(song)] : [
 				Paths.inst(song),

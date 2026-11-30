@@ -111,6 +111,11 @@ class FreeplayState extends MusicBeatState
 	{
 		super.create();
 
+		#if html5
+		// web: fetch the secret songs' pictures and charts in the background, so typing a code can show them
+		WebAssets.preloadFiles('hiddenContent', function() {});
+		#end
+
 		// a song started from the admin panel goes back to the panel, not to Freeplay
 		if (AdminPanelState.playingFromPanel)
 		{
@@ -662,6 +667,19 @@ class FreeplayState extends MusicBeatState
 	}
 
 	function codeAccepted(code:String) {
+		#if html5
+		// web: wait for the secret songs' pictures if they are still downloading (showing them early crashed)
+		if (!WebAssets.filesReady('hiddenContent'))
+		{
+			accepted = true; // no more typing meanwhile
+			WebAssets.preloadFiles('hiddenContent', function()
+			{
+				accepted = false;
+				codeAccepted(code);
+			});
+			return;
+		}
+		#end
 		if (code == '999414666') if (!FlxG.save.data.givenCode || !MainMenuState.debugTools) return;
 		achievementCheck(code);
 
