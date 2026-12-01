@@ -314,7 +314,6 @@ class MainMenuState extends MusicBeatState
 		#end
 
 		// testing panel (tap here, or F2 on PC): only shown once the admin code was entered
-		makeAdminButton();
 
 		#if debug
 		debugTools = true;
@@ -504,8 +503,14 @@ class MainMenuState extends MusicBeatState
 	{
 		super.update(elapsed);
 
-		if (adminButton == null && AdminUnlock.unlocked())
-			makeAdminButton(); // the code was just entered
+		// no ADMIN button any more: entering the code opens the admin panel
+		if (AdminUnlock.openRequested && !disableInput)
+		{
+			AdminUnlock.openRequested = false;
+			disableInput = true;
+			Main.switchState(new AdminPanelState());
+			return;
+		}
 
 		if (adminButton != null && !disableInput && members.indexOf(adminButton) == -1)
 			add(adminButton); // added last so it is drawn above the menu
@@ -531,8 +536,7 @@ class MainMenuState extends MusicBeatState
 			p.put();
 		}
 
-		if (adminButton != null && !disableInput
-			&& (FlxG.keys.justPressed.F2 || (FlxG.mouse.justPressed && FlxG.mouse.overlaps(adminButton))))
+		if (AdminUnlock.unlocked() && !disableInput && FlxG.keys.justPressed.F2)
 		{
 			disableInput = true;
 			Main.switchState(new AdminPanelState());

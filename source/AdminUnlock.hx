@@ -20,6 +20,8 @@ class AdminUnlock
 
 	static var typed:String = '';
 	static var listening:Bool = false;
+	/** Set when the code was just entered: the main menu opens the admin panel (there is no ADMIN button). */
+	public static var openRequested:Bool = false;
 
 	public static function unlocked():Bool
 	{
@@ -50,6 +52,7 @@ class AdminUnlock
 		{
 			typed = '';
 			unlock();
+			openRequested = true;
 		}
 	}
 
@@ -59,6 +62,7 @@ class AdminUnlock
 		if (code != CODE)
 			return false;
 		unlock();
+		openRequested = true;
 		return true;
 	}
 
