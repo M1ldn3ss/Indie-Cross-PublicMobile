@@ -550,8 +550,8 @@ class PlayState extends MusicBeatState
 		add(mobilePauseButton);
 		TouchKeys.register(mobilePauseButton, TouchKeys.KEY_ESCAPE);
 
-		// admin button (only after the admin code was entered): opens the in-song admin panel (F7)
-		if (AdminUnlock.unlocked())
+		// no in-song ADMIN button (hidden; F7 still opens it on a keyboard once unlocked)
+		if (false)
 		{
 			mobileAdminButton = new FlxSprite(FlxG.width - 210, 10).makeGraphic(95, 95, 0x00000000, true);
 			mobileAdminButton.pixels.fillRect(new Rectangle(4, 22, 87, 51), 0xFF333333);
