@@ -46,6 +46,8 @@ class TouchKeys
 	/** id used for the mouse fallback "finger" */
 	static inline var MOUSE_ID:Int = -12345;
 	static var pendingUps:Array<Array<Int>> = [];
+	/** taps the game has already seen (one input update happened since): released after that frame */
+	static var seenUps:Array<Array<Int>> = [];
 
 	/** Starts listening to the touch screen. Safe to call more than once. */
 	public static function init():Void
@@ -67,7 +69,9 @@ class TouchKeys
 
 		FlxG.signals.preStateSwitch.add(releaseAll);
 		FlxG.signals.postStateSwitch.add(forgetDestroyed);
-		FlxG.signals.preUpdate.add(sendPendingUps);
+		// a tap is held for one whole game frame, so `justPressed` sees it (typed codes like "gose" in Freeplay)
+		FlxG.signals.preUpdate.add(markTapsSeen);
+		FlxG.signals.postUpdate.add(sendPendingUps);
 	}
 
 	/**
@@ -137,13 +141,22 @@ class TouchKeys
 		pendingUps.push([keyCode, location]);
 	}
 
-	static function sendPendingUps():Void
+	/** Taps made before this frame's input update are seen by it: release them once the frame is done. */
+	static function markTapsSeen():Void
 	{
 		if (pendingUps.length == 0)
 			return;
-
-		var ups = pendingUps;
+		seenUps = seenUps.concat(pendingUps);
 		pendingUps = [];
+	}
+
+	static function sendPendingUps():Void
+	{
+		if (seenUps.length == 0)
+			return;
+
+		var ups = seenUps;
+		seenUps = [];
 		for (up in ups)
 			sendKey(KeyboardEvent.KEY_UP, up[0], up[1]);
 	}
