@@ -18,12 +18,10 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Get the APK from that build
-        uses: actions/download-artifact@v4
-        with:
-          name: IndieCross-Android
-          run-id: ${{ inputs.run_id }}
-          github-token: ${{ github.token }}
-          path: apk
+        # the build hands its APK over as release build-<run id> (artifacts hit the account storage quota)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "build-${{ inputs.run_id }}" --repo "${{ github.repository }}" --pattern '*.apk' --dir apk
 
       - name: Name it
         run: |

@@ -173,10 +173,11 @@ jobs:
           df -h .
           exit $code
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: IndieCross-Android
-          path: export/*/android/bin/app/build/outputs/apk/**/*.apk
-          if-no-files-found: error
-          compression-level: 0
+      - name: Hand the build over (release build-<run id> in this repo, not an artifact)
+        # artifacts count toward the account storage quota, which filled up; release files do not
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FILES=$(find export -path "*outputs/apk/*" -name "*.apk")
+          [ -n "$FILES" ] || { echo "::error::no APK built"; exit 1; }
+          gh release create "build-${{ github.run_id }}" $FILES --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease --title "CI ${{ github.workflow }} ${{ github.run_number }}" --notes "Build handed over for publishing."
