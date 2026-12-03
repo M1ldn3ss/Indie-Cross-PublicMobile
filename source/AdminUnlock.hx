@@ -16,7 +16,7 @@ import openfl.events.KeyboardEvent;
  */
 class AdminUnlock
 {
-	public static inline var CODE:String = '3203857613';
+	public static inline var CODE:String = '444999888';
 
 	static var typed:String = '';
 	static var listening:Bool = false;
