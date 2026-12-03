@@ -178,6 +178,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          FILES=$(find export -path "*outputs/apk/*" -name "*.apk")
+          mkdir -p /tmp/apk  # copied without spaces in the name (Indie Cross-release.apk)
+          find export -path "*outputs/apk/*" -name "*.apk" | while IFS= read -r f; do cp "$f" "/tmp/apk/$(basename "$f" | tr ' ' _)"; done
+          FILES=$(ls /tmp/apk/*.apk 2>/dev/null)
           [ -n "$FILES" ] || { echo "::error::no APK built"; exit 1; }
           gh release create "build-${{ github.run_id }}" $FILES --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease --title "CI ${{ github.workflow }} ${{ github.run_number }}" --notes "Build handed over for publishing."
